@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TokenTrail</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="popup-shell">
+      <header class="brand-row">
+        <div class="brand">
+          <img src="assets/icon-48.png" width="32" height="32" alt="">
+          <div>
+            <div class="brand-name">TokenTrail</div>
+            <div class="brand-line">Your AI usage, measured.</div>
+          </div>
+        </div>
+        <label class="switch" title="Pause or resume tracking">
+          <input id="tracking-toggle" type="checkbox">
+          <span></span>
+        </label>
+      </header>
+
+      <section id="site-status" class="site-status">
+        <span class="platform-mark" id="platform-mark">AI</span>
+        <div>
+          <strong id="platform-name">Checking this tab…</strong>
+          <span id="platform-status">TokenTrail is loading</span>
+        </div>
+        <span class="live-dot" aria-hidden="true"></span>
+      </section>
+
+      <section class="metric-grid" aria-label="Today's AI activity">
+        <article>
+          <span>Active time</span>
+          <strong id="today-time">0m</strong>
+        </article>
+        <article>
+          <span>Prompts</span>
+          <strong id="today-prompts">0</strong>
+        </article>
+        <article>
+          <span>Est. tokens</span>
+          <strong id="today-tokens">0</strong>
+        </article>
+      </section>
+
+      <section class="project-section">
+        <div class="section-label">
+          <label for="project-select">Current project</label>
+          <button type="button" id="add-project-button" class="text-button">+ New</button>
+        </div>
+        <select id="project-select">
+          <option value="">Unassigned</option>
+        </select>
+        <form id="new-project-form" class="new-project hidden">
+          <input id="new-project-name" type="text" maxlength="60" placeholder="Project name" autocomplete="off">
+          <button type="submit">Add</button>
+        </form>
+      </section>
+
+      <section id="rate-section" class="rate-section">
+        <div>
+          <strong>Was this session useful?</strong>
+          <span id="rate-hint">Help calculate your Token ROI.</span>
+        </div>
+        <div class="rate-buttons">
+          <button type="button" id="rate-no" class="rate-button" aria-label="Not useful">×</button>
+          <button type="button" id="rate-yes" class="rate-button useful" aria-label="Useful">✓</button>
+        </div>
+      </section>
+
+      <section class="trail-section">
+        <div class="section-label"><span>Today’s trail</span><span id="today-summary">No activity yet</span></div>
+        <div id="platform-bars" class="platform-bars"></div>
+      </section>
+
+      <footer>
+        <button type="button" id="open-dashboard" class="primary-button">
+          Open dashboard
+          <span>↗</span>
+        </button>
+        <p>Private by design · Stored only in Chrome</p>
+      </footer>
+    </main>
+    <div id="toast" class="toast" role="status"></div>
+    <script src="core.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

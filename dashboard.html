@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TokenTrail Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <img src="assets/icon-48.png" width="36" height="36" alt="">
+          <div><strong>TokenTrail</strong><span>Your AI usage, measured.</span></div>
+        </div>
+        <nav id="navigation" aria-label="Dashboard sections">
+          <button class="nav-item active" data-page="overview"><span class="nav-icon">⌁</span>Overview</button>
+          <button class="nav-item" data-page="sessions"><span class="nav-icon">◴</span>Sessions</button>
+          <button class="nav-item" data-page="prompts"><span class="nav-icon">¶</span>Prompts</button>
+          <button class="nav-item" data-page="projects"><span class="nav-icon">◇</span>Projects</button>
+          <span class="nav-divider"></span>
+          <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+          <button class="nav-item" data-page="privacy"><span class="nav-icon">◉</span>Privacy</button>
+          <button class="nav-item" data-page="credits"><span class="nav-icon">✦</span>Credits</button>
+        </nav>
+        <div class="sidebar-status">
+          <span class="status-dot"></span>
+          <div><strong>Local-first</strong><span>No cloud account</span></div>
+        </div>
+        <div class="sidebar-version">TokenTrail 0.1.0</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1 id="page-title">Overview</h1>
+            <p id="page-subtitle">See where your AI time and thinking are going.</p>
+          </div>
+          <div class="topbar-actions">
+            <select id="range-select" aria-label="Date range">
+              <option value="7">Last 7 days</option>
+              <option value="30">Last 30 days</option>
+              <option value="all">All time</option>
+            </select>
+            <button type="button" id="share-report" class="primary-button"><span>⇧</span> Share report</button>
+          </div>
+        </header>
+
+        <section id="welcome-banner" class="welcome-banner hidden">
+          <button id="dismiss-welcome" type="button" aria-label="Dismiss">×</button>
+          <div class="welcome-copy">
+            <span class="eyebrow">WELCOME TO TOKENTRAIL</span>
+            <h2>Turn AI activity into insight.</h2>
+            <p>Use your favorite AI tools normally. TokenTrail quietly measures active time, prompt activity, estimated tokens, and useful outcomes on this device.</p>
+          </div>
+          <div class="welcome-steps">
+            <div><span>1</span><strong>Use AI</strong><small>On a supported platform</small></div>
+            <div><span>2</span><strong>Rate sessions</strong><small>Useful or not useful</small></div>
+            <div><span>3</span><strong>Improve ROI</strong><small>Review your weekly trail</small></div>
+          </div>
+        </section>
+
+        <section class="page active" data-page-panel="overview">
+          <div class="metric-cards">
+            <article class="metric-card violet">
+              <div class="metric-label"><span>Active AI time</span><i>◷</i></div>
+              <strong id="metric-time">0m</strong>
+              <small id="metric-time-detail">No activity yet</small>
+            </article>
+            <article class="metric-card mint">
+              <div class="metric-label"><span>Estimated tokens</span><i>◈</i></div>
+              <strong id="metric-tokens">0</strong>
+              <small id="metric-token-detail">Prompt-side estimate</small>
+            </article>
+            <article class="metric-card blue">
+              <div class="metric-label"><span>Prompts sent</span><i>↗</i></div>
+              <strong id="metric-prompts">0</strong>
+              <small id="metric-prompt-detail">Across all platforms</small>
+            </article>
+            <article class="metric-card gold">
+              <div class="metric-label"><span>Token ROI</span><i>◎</i></div>
+              <strong id="metric-roi">Not rated</strong>
+              <small id="metric-roi-detail">Rate a session to begin</small>
+            </article>
+          </div>
+
+          <div class="overview-grid">
+            <article class="panel usage-panel">
+              <div class="panel-header">
+                <div><h2>AI activity</h2><p>Active minutes by day and platform</p></div>
+                <div id="chart-legend" class="chart-legend"></div>
+              </div>
+              <div id="activity-chart" class="activity-chart"></div>
+            </article>
+
+            <article class="panel roi-panel">
+              <div class="panel-header"><div><h2>Outcome signal</h2><p>Explicit ratings only</p></div></div>
+              <div class="roi-gauge-wrap">
+                <div id="roi-gauge" class="roi-gauge"><span><strong id="useful-rate">0%</strong><small>useful</small></span></div>
+              </div>
+              <div class="roi-facts">
+                <div><span>Rated sessions</span><strong id="rated-sessions">0</strong></div>
+                <div><span>Useful outcomes</span><strong id="useful-sessions">0</strong></div>
+                <div><span>Time ROI</span><strong id="time-roi">0/hr</strong></div>
+              </div>
+            </article>
+
+            <article class="panel platform-panel">
+              <div class="panel-header"><div><h2>Platform mix</h2><p>Where your AI attention goes</p></div></div>
+              <div id="platform-list" class="platform-list"></div>
+            </article>
+
+            <article class="panel sessions-panel">
+              <div class="panel-header">
+                <div><h2>Most productive sessions</h2><p>Useful sessions ranked by outcome and efficiency</p></div>
+                <button type="button" class="text-button" data-go-page="sessions">View all</button>
+              </div>
+              <div id="productive-sessions" class="productive-sessions"></div>
+            </article>
+          </div>
+        </section>
+
+        <section class="page" data-page-panel="sessions">
+          <div class="filter-row">
+            <select id="session-platform-filter"><option value="">All platforms</option></select>
+            <select id="session-project-filter"><option value="">All projects</option></select>
+            <div class="filter-note">A new session starts after 3 minutes away.</div>
+          </div>
+          <article class="panel table-panel">
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Started</th><th>Platform</th><th>Project</th><th>Active time</th><th>Prompts</th><th>Est. tokens</th><th>Outcome</th></tr></thead>
+                <tbody id="sessions-table"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" data-page-panel="prompts">
+          <div class="filter-row">
+            <div class="search-box"><span>⌕</span><input id="prompt-search" type="search" placeholder="Search saved prompt text"></div>
+            <select id="prompt-platform-filter"><option value="">All platforms</option></select>
+            <div id="prompt-privacy-badge" class="privacy-badge">Text storage is off</div>
+          </div>
+          <article class="panel table-panel">
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Sent</th><th>Platform</th><th>Project</th><th>Length</th><th>Est. tokens</th><th>Prompt</th></tr></thead>
+                <tbody id="prompts-table"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section class="page" data-page-panel="projects">
+          <article class="panel create-project-panel">
+            <div><h2>Organize your AI work</h2><p>Assign the active session from the extension popup, then compare time, prompts, tokens, and outcomes by project.</p></div>
+            <form id="project-form">
+              <input id="project-name" type="text" maxlength="60" placeholder="New project name" required>
+              <input id="project-color" type="color" value="#8068ff" aria-label="Project color">
+              <button type="submit" class="primary-button">Create project</button>
+            </form>
+          </article>
+          <div id="project-grid" class="project-grid"></div>
+        </section>
+
+        <section class="page" data-page-panel="settings">
+          <div class="settings-grid">
+            <article class="panel settings-panel">
+              <div class="panel-header"><div><h2>Tracking</h2><p>Choose what TokenTrail measures</p></div></div>
+              <label class="setting-row">
+                <div><strong>Track active AI time</strong><span>Counts time only while the AI tab is visible, focused, and recently active.</span></div>
+                <input id="setting-tracking" type="checkbox" class="toggle-input">
+              </label>
+              <label class="setting-row">
+                <div><strong>Track prompt metadata</strong><span>Stores prompt counts, character length, word count, and estimated tokens.</span></div>
+                <input id="setting-prompts" type="checkbox" class="toggle-input">
+              </label>
+              <label class="setting-row">
+                <div><strong>Save prompt text</strong><span>Off by default. When enabled, future prompt text is stored locally. Turning it off removes saved text.</span></div>
+                <input id="setting-prompt-text" type="checkbox" class="toggle-input">
+              </label>
+              <label class="setting-row inline-setting">
+                <div><strong>Idle timeout</strong><span>Stop counting after no interaction.</span></div>
+                <select id="setting-idle">
+                  <option value="60">1 minute</option>
+                  <option value="120">2 minutes</option>
+                  <option value="300">5 minutes</option>
+                  <option value="600">10 minutes</option>
+                </select>
+              </label>
+            </article>
+
+            <article class="panel settings-panel">
+              <div class="panel-header"><div><h2>Your data</h2><p>Portable and under your control</p></div></div>
+              <div class="data-action"><div><strong>Export full archive</strong><span>Sessions, prompt metadata, projects, ratings, and settings as JSON.</span></div><button id="export-json" type="button" class="secondary-button">Export JSON</button></div>
+              <div class="data-action"><div><strong>Export prompt log</strong><span>A spreadsheet-friendly CSV. Saved text is included only when available.</span></div><button id="export-csv" type="button" class="secondary-button">Export CSV</button></div>
+              <div class="data-action danger-action"><div><strong>Erase usage history</strong><span>Deletes sessions, prompts, and daily totals. Projects and settings remain.</span></div><button id="clear-usage" type="button" class="danger-button">Erase history</button></div>
+            </article>
+          </div>
+
+          <article class="panel supported-panel">
+            <div class="panel-header"><div><h2>Supported AI platforms</h2><p>Access is restricted to this exact list of AI domains.</p></div></div>
+            <div id="supported-platforms" class="supported-platforms"></div>
+          </article>
+        </section>
+
+        <section class="page" data-page-panel="privacy">
+          <article class="privacy-hero">
+            <span class="privacy-lock">●</span>
+            <span class="eyebrow">LOCAL-FIRST BY DESIGN</span>
+            <h2>Your trail belongs to you.</h2>
+            <p>TokenTrail has no account system, analytics service, advertising SDK, or remote server. Your usage history stays inside Chrome on this device unless you choose to export it.</p>
+          </article>
+          <div class="privacy-grid">
+            <article class="panel"><span class="privacy-number">01</span><h3>We measure activity</h3><p>Visible, focused time; prompt counts; prompt length; estimated prompt tokens; projects; and ratings.</p></article>
+            <article class="panel"><span class="privacy-number">02</span><h3>We do not capture answers</h3><p>AI responses, page content, passwords, form data outside the prompt composer, and browsing on unrelated sites are never collected.</p></article>
+            <article class="panel"><span class="privacy-number">03</span><h3>Prompt text is optional</h3><p>Text storage is off by default. Metadata tracking works without it, and disabling it deletes any previously stored prompt text.</p></article>
+            <article class="panel"><span class="privacy-number">04</span><h3>Exports are deliberate</h3><p>Nothing leaves automatically. An export is created only after you click an export or share button.</p></article>
+          </div>
+          <article class="panel permission-panel"><h2>Why site access is needed</h2><p>TokenTrail needs access only to the supported AI domains so a lightweight content script can detect tab activity and prompt submission. It does not request access to every website.</p><a href="PRIVACY.md" target="_blank">Read the full privacy policy</a></article>
+        </section>
+
+        <section class="page" data-page-panel="credits">
+          <article class="credits-card">
+            <img src="assets/icon-128.png" width="92" height="92" alt="TokenTrail icon">
+            <span class="eyebrow">TOKEN TRAIL · VERSION 0.1.0</span>
+            <h2>Measure the work behind the work.</h2>
+            <p>TokenTrail was imagined for people who use multiple AI systems and want to understand whether their time, prompts, and tokens are producing something useful.</p>
+            <div class="credit-line"><span>Imagined by</span><strong>Mohammed Kabir</strong></div>
+            <div class="credit-line"><span>Built with</span><strong>AI agents</strong></div>
+            <div class="credit-links"><a href="https://eatsleepai.us" target="_blank">eatsleepai.us ↗</a><a href="https://github.com/evoknow-ai/token-trail" target="_blank">GitHub ↗</a></div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+    <canvas id="report-canvas" width="1600" height="900" hidden></canvas>
+    <script src="core.js"></script>
+    <script src="dashboard.js"></script>
+  </body>
+</html>
